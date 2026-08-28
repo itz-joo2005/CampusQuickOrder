@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Not Found - CampusQuickOrder{% endblock %}
+{% block content %}
+<div class="container-narrow text-center">
+    <div class="ticket">
+        <div class="ticket-body">
+            <h1 class="mono">404</h1>
+            <p class="mt-16 muted">That page doesn't exist.</p>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-token mt-16">Go to Login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

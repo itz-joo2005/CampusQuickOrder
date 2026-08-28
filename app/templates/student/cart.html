@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Cart - CampusQuickOrder{% endblock %}
+{% block navbar %}{% include "student/_nav.html" %}{% endblock %}
+{% block content %}
+<div class="header">
+    <span class="eyebrow">Before you order</span>
+    <h1>Your Cart</h1>
+</div>
+<div class="balance-pill">Balance — <span class="coin-figure">{{ user.coin_balance }}</span> coins</div>
+
+<div class="ticket">
+    <div class="ticket-body">
+        {% if cart %}
+            {% for c in cart %}
+            <div class="list-row">
+                <div>
+                    <strong>{{ c.item_name }}</strong>
+                    <div class="muted mono">{{ c.coin_price }} × {{ c.quantity }} = {{ c.coin_price * c.quantity }} coins</div>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <form method="POST" class="inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="update">
+                        <input type="hidden" name="item_id" value="{{ c.item_id }}">
+                        <input type="number" name="quantity" value="{{ c.quantity }}" min="0" style="width:64px;">
+                        <button type="submit" class="btn btn-outline btn-sm">Update</button>
+                    </form>
+                    <form method="POST" class="inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="remove">
+                        <input type="hidden" name="item_id" value="{{ c.item_id }}">
+                        <button type="submit" class="btn btn-chutney btn-sm">Remove</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-center muted">Your cart is empty. <a href="{{ url_for('student.menu') }}" class="link">Browse the menu</a>.</p>
+        {% endif %}
+    </div>
+
+    {% if cart %}
+    <div class="ticket-stub">
+        <span>Total</span>
+        <span class="mono" style="font-size:1.1rem; font-weight:700;">{{ total_cost }} coins</span>
+    </div>
+    {% endif %}
+</div>
+
+{% if cart %}
+<form method="POST" class="mt-16">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="place_order">
+    <button type="submit" class="btn btn-token btn-block" {% if total_cost > user.coin_balance %}disabled{% endif %}>
+        Place Order — Get Your Token
+    </button>
+    {% if total_cost > user.coin_balance %}
+    <p class="muted text-center mt-16">Insufficient balance — ask staff for a top-up.</p>
+    {% endif %}
+</form>
+{% endif %}
+{% endblock %}

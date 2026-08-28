@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Manage Orders - CampusQuickOrder{% endblock %}
+{% block navbar %}{% include "staff/_nav.html" %}{% endblock %}
+{% block content %}
+<div class="header">
+    <span class="eyebrow">Counter view</span>
+    <h1>Manage Orders</h1>
+    <p class="mt-16"><a href="{{ url_for('board.board') }}" class="link-light">📺 Open the Token Board (put this on the counter TV)</a></p>
+</div>
+
+<div class="card">
+    <h3>Active Orders</h3>
+    {% if active_orders %}
+        {% for order in active_orders %}
+        <div class="list-row">
+            <div>
+                <strong class="mono">#{{ '%03d' % order.id }}</strong> — {{ order.user.usn }}
+                <div class="muted">
+                    {% for i in order.items %}{{ i.item_name }} ×{{ i.quantity }}{% if not loop.last %}, {% endif %}{% endfor %}
+                    · <span class="mono">{{ order.total_coins }} coins</span>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span class="badge {% if order.status == 'Pending' %}badge-pending{% else %}badge-progress{% endif %}">
+                    {{ order.status }}
+                </span>
+                <form method="POST" class="inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="order_id" value="{{ order.id }}">
+                    <button type="submit" class="btn btn-token btn-sm">
+                        {% if order.status == 'Pending' %}Start Preparing{% else %}Mark Ready{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="muted">No active orders.</p>
+    {% endif %}
+</div>
+
+<div class="card mt-16">
+    <h3>Recently Ready</h3>
+    {% if ready_orders %}
+        {% for order in ready_orders %}
+        <div class="list-row">
+            <div>
+                <strong class="mono">#{{ '%03d' % order.id }}</strong> — {{ order.user.usn }}
+                <div class="muted mono">{{ order.total_coins }} coins</div>
+            </div>
+            <span class="badge badge-ready">Ready for Pickup</span>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="muted">Nothing ready yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

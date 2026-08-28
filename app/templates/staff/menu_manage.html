@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Manage Menu - CampusQuickOrder{% endblock %}
+{% block navbar %}{% include "staff/_nav.html" %}{% endblock %}
+{% block content %}
+<div class="header">
+    <span class="eyebrow">Counter action</span>
+    <h1>Manage Menu</h1>
+</div>
+
+<div class="card">
+    <h3>Add New Item</h3>
+    <form method="POST" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top: 12px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="add">
+        <input type="text" name="item_name" placeholder="Item Name" required style="flex:1; min-width:160px;">
+        <input type="number" name="coin_price" placeholder="Price (Coins)" min="1" required style="width:140px;">
+        <button type="submit" class="btn btn-token">Add Item</button>
+    </form>
+</div>
+
+<div class="card mt-16">
+    <h3>Current Menu</h3>
+    <div class="mt-16">
+    {% for item in items %}
+    <div class="list-row">
+        <div>
+            <strong>{{ item.item_name }}</strong>
+            <span class="muted mono">— {{ item.coin_price }} coins</span>
+            <span class="badge {{ 'badge-ready' if item.availability else 'badge-pending' }}">
+                {{ 'Available' if item.availability else 'Unavailable' }}
+            </span>
+        </div>
+        <form method="POST" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="toggle">
+            <input type="hidden" name="item_id" value="{{ item.id }}">
+            <button type="submit" class="btn btn-outline btn-sm">
+                {{ 'Disable' if item.availability else 'Enable' }}
+            </button>
+        </form>
+    </div>
+    {% else %}
+    <p class="muted">No items yet.</p>
+    {% endfor %}
+    </div>
+</div>
+{% endblock %}

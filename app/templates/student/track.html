@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}My Orders - CampusQuickOrder{% endblock %}
+{% block navbar %}{% include "student/_nav.html" %}{% endblock %}
+{% block content %}
+<div class="header">
+    <span class="eyebrow">Order status</span>
+    <h1>My Orders</h1>
+</div>
+
+{% if orders %}
+    {% for order in orders %}
+    <div class="ticket mt-16">
+        <div class="ticket-body">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong class="mono" style="font-size:1.2rem;">Token #{{ '%03d' % order.id }}</strong>
+                <span class="badge {% if order.status == 'Pending' %}badge-pending{% elif order.status == 'In Progress' %}badge-progress{% else %}badge-ready{% endif %}">
+                    {{ order.status }}
+                </span>
+            </div>
+            <div class="muted mono mt-16">{{ order.timestamp.strftime('%d %b %Y, %I:%M %p') }}</div>
+
+            {% set q = queue_by_order.get(order.id) %}
+            {% if q %}
+            <div class="queue-strip mt-16">
+                <div>
+                    <span class="queue-num">#{{ q.position }}</span> in the queue
+                    {% if q.ahead > 0 %}· {{ q.ahead }} order(s) ahead of you{% else %}· you're up next{% endif %}
+                </div>
+                <div class="mono">~{{ q.eta_minutes }} min</div>
+            </div>
+            {% endif %}
+
+            <ul class="muted mt-16" style="margin-left: 18px;">
+                {% for i in order.items %}
+                <li>{{ i.item_name }} × {{ i.quantity }} ({{ i.subtotal }} coins)</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="ticket-stub">
+            <span>Total</span>
+            <span class="mono" style="font-weight:700;">{{ order.total_coins }} coins</span>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card text-center">
+        <p class="muted">No orders yet. <a href="{{ url_for('student.menu') }}" class="link">Place one!</a></p>
+    </div>
+{% endif %}
+{% endblock %}

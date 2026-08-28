@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Sign Up - CampusQuickOrder{% endblock %}
+{% block content %}
+<div class="container-narrow">
+    <div class="header">
+        <span class="eyebrow">New account</span>
+        <h1>Create your account</h1>
+        <p>Get 100 free coins to start ordering</p>
+    </div>
+    <div class="ticket">
+        <div class="ticket-body">
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" name="full_name" placeholder="Full Name" required>
+                <input type="text" name="usn" placeholder="USN" required>
+                <input type="email" name="email" placeholder="Email">
+                <input type="password" name="password" placeholder="Password (min 4 characters)" required minlength="4">
+                <button type="submit" class="btn btn-sage btn-block mt-16">Sign Up</button>
+            </form>
+        </div>
+        <div class="ticket-stub">
+            <span>Already registered?</span>
+            <a href="{{ url_for('auth.login') }}" class="link">Log in →</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

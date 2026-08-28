@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - SECRET_KEY=${SECRET_KEY:-change-this-in-prod}
+      - DATABASE_URL=sqlite:////app/instance/campus_quick_order.db
+    volumes:
+      - instance_data:/app/instance
+
+volumes:
+  instance_data:

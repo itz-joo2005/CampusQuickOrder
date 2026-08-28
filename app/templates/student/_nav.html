@@ -1,0 +1,11 @@
+<div class="navbar">
+    <span class="brand">CampusQuickOrder</span>
+    <div>
+        <a href="{{ url_for('student.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('student.menu') }}">Menu</a>
+        <a href="{{ url_for('student.cart') }}">Cart ({{ cart_count }})</a>
+        <a href="{{ url_for('student.track') }}">My Orders</a>
+        <a href="{{ url_for('board.board') }}">Token Board</a>
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+    </div>
+</div>

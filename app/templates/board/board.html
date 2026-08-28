@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Token Board — CampusQuickOrder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="board-wrap">
+        <div class="board-header">
+            <h1>◆ CampusQuickOrder — Token Board</h1>
+            <div class="board-clock" id="clock">--:--</div>
+        </div>
+
+        <div class="board-section-label">Ready for pickup</div>
+        <div class="board-tiles" id="ready-tiles">
+            <div class="board-empty">Nothing ready yet</div>
+        </div>
+
+        <div class="board-section-label">Preparing</div>
+        <div class="board-tiles" id="preparing-tiles">
+            <div class="board-empty">No orders being prepared right now</div>
+        </div>
+
+        <div class="board-footer" id="queue-footer">Loading queue…</div>
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent =
+                now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+        updateClock();
+        setInterval(updateClock, 1000 * 30);
+
+        function tile(token, ready) {
+            const div = document.createElement('div');
+            div.className = 'board-tile' + (ready ? ' ready' : '');
+            div.textContent = '#' + token;
+            return div;
+        }
+
+        async function refreshBoard() {
+            try {
+                const res = await fetch('/api/board');
+                const data = await res.json();
+
+                const readyWrap = document.getElementById('ready-tiles');
+                readyWrap.innerHTML = '';
+                if (data.ready.length === 0) {
+                    readyWrap.innerHTML = '<div class="board-empty">Nothing ready yet</div>';
+                } else {
+                    data.ready.forEach(o => readyWrap.appendChild(tile(o.token, true)));
+                }
+
+                const prepWrap = document.getElementById('preparing-tiles');
+                prepWrap.innerHTML = '';
+                if (data.preparing.length === 0) {
+                    prepWrap.innerHTML = '<div class="board-empty">No orders being prepared right now</div>';
+                } else {
+                    data.preparing.forEach(o => prepWrap.appendChild(tile(o.token, false)));
+                }
+
+                document.getElementById('queue-footer').textContent =
+                    data.queue_length + ' order(s) in the queue · roughly ' + data.eta_minutes + ' min for a new order';
+            } catch (e) {
+                document.getElementById('queue-footer').textContent = 'Unable to reach the kitchen — retrying…';
+            }
+        }
+
+        refreshBoard();
+        setInterval(refreshBoard, 4000);
+    </script>
+</body>
+</html>

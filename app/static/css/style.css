@@ -1,0 +1,243 @@
+/* ============================================================
+   CampusQuickOrder — "Token Counter" design system
+   Grounded in the physical canteen token: perforated coupons,
+   the chalkboard "now serving" board, the register printout.
+   ============================================================ */
+
+:root {
+    --ink: #23231f;
+    --counter: #163c36;
+    --counter-dark: #0e2925;
+    --counter-light: #1f4f47;
+    --token: #f2b705;
+    --token-dark: #c99400;
+    --paper: #fbf3e4;
+    --paper-dim: #f0e6d2;
+    --chutney: #d64933;
+    --sage: #6fa189;
+    --sage-dark: #4f8069;
+    --line: rgba(35, 35, 31, 0.14);
+    --paper-line: rgba(35, 35, 31, 0.16);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Work Sans', sans-serif;
+    background: var(--counter);
+    background-image:
+        radial-gradient(circle at 20% 10%, rgba(255,255,255,0.04), transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(255,255,255,0.03), transparent 45%);
+    min-height: 100vh;
+    color: var(--paper);
+}
+
+h1, h2, h3, .display {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.mono, .token-number, .coin-figure, .timestamp {
+    font-family: 'IBM Plex Mono', monospace;
+}
+
+.container { max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; }
+.container-narrow { max-width: 480px; margin: 0 auto; padding: 28px 20px 60px; }
+
+/* ---------- Top counter bar ---------- */
+.navbar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--counter-dark);
+    padding: 14px 24px; border-radius: 12px; margin-bottom: 22px;
+    border: 1px solid rgba(255,255,255,0.08);
+    flex-wrap: wrap; gap: 10px;
+}
+.navbar .brand {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.05rem;
+    color: var(--token); letter-spacing: 0.01em;
+}
+.navbar .brand::before { content: "◆ "; }
+.navbar a {
+    color: var(--paper); text-decoration: none; margin-left: 16px; opacity: 0.78;
+    font-size: 0.92rem; padding-bottom: 2px; border-bottom: 2px solid transparent;
+    transition: opacity .15s, border-color .15s;
+}
+.navbar a:hover { opacity: 1; border-color: var(--token); }
+
+/* ---------- Header block ---------- */
+.header { text-align: center; margin-bottom: 26px; color: var(--paper); }
+.header h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); margin-bottom: 6px; }
+.header p { opacity: 0.75; font-size: 0.95rem; }
+.eyebrow {
+    display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--token);
+    border: 1px solid rgba(242,183,5,0.4); border-radius: 999px; padding: 4px 12px;
+    margin-bottom: 10px;
+}
+
+/* ---------- Ticket / stub card ----------
+   Perforated tear-line between a "stub" and the main body,
+   built with a dashed border + notch pseudo-elements. */
+.ticket {
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 14px;
+    box-shadow: 0 18px 34px rgba(0,0,0,0.22);
+    overflow: hidden;
+    position: relative;
+}
+.ticket-body { padding: 26px; }
+.ticket-stub {
+    background: var(--paper-dim);
+    padding: 14px 26px;
+    border-top: 2px dashed var(--paper-line);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.82rem;
+    position: relative;
+}
+.ticket-stub::before, .ticket-stub::after {
+    content: ""; position: absolute; top: -8px; width: 16px; height: 16px;
+    background: var(--counter); border-radius: 50%;
+}
+.ticket-stub::before { left: -8px; }
+.ticket-stub::after { right: -8px; }
+
+.card {
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 16px 30px rgba(0,0,0,0.18);
+}
+
+/* ---------- Balance / token pill ---------- */
+.balance-pill {
+    background: var(--counter-dark);
+    border: 1px solid rgba(242,183,5,0.35);
+    color: var(--paper);
+    padding: 16px 20px; border-radius: 14px;
+    text-align: center; margin-bottom: 20px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 1rem;
+}
+.balance-pill .coin-figure { color: var(--token); font-weight: 700; font-size: 1.15rem; }
+
+/* ---------- Grid / menu ---------- */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin-top: 20px; }
+
+.item-card {
+    background: var(--paper); color: var(--ink);
+    border-radius: 14px; padding: 20px; text-align: center;
+    box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+    border-top: 4px solid var(--token);
+    transition: transform .15s;
+}
+.item-card:hover { transform: translateY(-4px); }
+.item-card h3 { margin-bottom: 6px; font-size: 1.15rem; }
+.item-card .price { font-family: 'IBM Plex Mono', monospace; opacity: 0.75; margin-bottom: 14px; display: block; }
+.item-card.unavailable { opacity: 0.5; border-top-color: var(--line); }
+.dashboard-link { text-decoration: none; display: block; }
+
+/* ---------- Buttons ---------- */
+.btn {
+    background: var(--counter-dark); color: var(--paper); border: none; padding: 11px 22px;
+    border-radius: 9px; cursor: pointer; text-decoration: none; display: inline-block;
+    font-family: 'Work Sans', sans-serif; font-weight: 600; font-size: 0.92rem;
+    transition: transform .12s, background .12s;
+}
+.btn:hover { transform: scale(1.02); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn-token { background: var(--token); color: var(--ink); }
+.btn-token:hover { background: var(--token-dark); }
+.btn-sage { background: var(--sage); color: var(--counter-dark); }
+.btn-sage:hover { background: var(--sage-dark); color: white; }
+.btn-chutney { background: var(--chutney); color: white; }
+.btn-block { width: 100%; }
+.btn-sm { padding: 7px 14px; font-size: 0.82rem; }
+.btn-outline { background: transparent; border: 1px solid var(--ink); color: var(--ink); }
+
+form.inline { display: inline; }
+
+/* ---------- Inputs ---------- */
+input[type=text], input[type=number], input[type=email], input[type=password] {
+    width: 100%; padding: 12px 14px; margin: 8px 0; border-radius: 9px;
+    border: 1px solid var(--paper-line); background: white; color: var(--ink);
+    font-family: 'Work Sans', sans-serif; font-size: 0.94rem;
+}
+input:focus { outline: 2px solid var(--token); outline-offset: 1px; }
+input::placeholder { color: rgba(35,35,31,0.45); }
+
+/* ---------- Flash messages ---------- */
+.flash { padding: 13px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 0.92rem; }
+.flash-success { background: rgba(111,161,137,0.25); border: 1px solid rgba(111,161,137,0.55); color: var(--paper); }
+.flash-error { background: rgba(214,73,51,0.25); border: 1px solid rgba(214,73,51,0.55); color: var(--paper); }
+
+/* ---------- Token / status badges ---------- */
+.badge {
+    display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+    font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.03em; text-transform: uppercase;
+}
+.badge-pending { background: rgba(214,73,51,0.16); color: var(--chutney); }
+.badge-progress { background: rgba(242,183,5,0.22); color: var(--token-dark); }
+.badge-ready { background: rgba(111,161,137,0.25); color: var(--sage-dark); }
+
+.list-row {
+    background: var(--paper-dim); border-radius: 12px; padding: 16px 18px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    margin-bottom: 10px; color: var(--ink); flex-wrap: wrap;
+    border-left: 3px solid var(--token);
+}
+
+.muted { opacity: 0.65; font-size: 0.88rem; }
+.text-center { text-align: center; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.link { color: var(--token); text-decoration: underline; font-weight: 600; }
+.link-light { color: var(--paper); text-decoration: underline; opacity: 0.85; }
+
+/* ---------- Queue / wait indicator ---------- */
+.queue-strip {
+    background: var(--counter-dark); border: 1px dashed rgba(242,183,5,0.4);
+    border-radius: 12px; padding: 14px 18px; margin-bottom: 16px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+.queue-strip .queue-num { color: var(--token); font-family: 'IBM Plex Mono', monospace; font-size: 1.3rem; font-weight: 700; }
+
+/* ============================================================
+   Token Board — the public "now serving" display (the USP)
+   ============================================================ */
+.board-wrap {
+    min-height: 100vh; background: var(--counter-dark);
+    padding: 40px 30px; color: var(--paper);
+}
+.board-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-bottom: 2px solid rgba(242,183,5,0.3); padding-bottom: 18px; margin-bottom: 30px;
+    flex-wrap: wrap; gap: 10px;
+}
+.board-header h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.board-clock { font-family: 'IBM Plex Mono', monospace; font-size: 1.4rem; color: var(--token); }
+.board-section-label {
+    font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase;
+    font-size: 0.85rem; color: var(--sage); margin-bottom: 14px;
+}
+.board-tiles { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 40px; }
+.board-tile {
+    font-family: 'IBM Plex Mono', monospace; font-size: 1.8rem; font-weight: 700;
+    background: var(--counter); border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 20px 26px; min-width: 110px; text-align: center;
+}
+.board-tile.ready {
+    background: var(--token); color: var(--counter-dark); border-color: var(--token);
+    box-shadow: 0 0 24px rgba(242,183,5,0.5);
+}
+.board-empty { opacity: 0.5; font-family: 'IBM Plex Mono', monospace; padding: 10px 0; }
+.board-footer {
+    font-family: 'IBM Plex Mono', monospace; color: var(--sage); font-size: 1rem;
+    border-top: 1px dashed rgba(255,255,255,0.15); padding-top: 18px; margin-top: 10px;
+}
+
+@media (max-width: 640px) {
+    .navbar { flex-direction: column; align-items: flex-start; }
+    .navbar a { margin-left: 0; margin-right: 14px; }
+}

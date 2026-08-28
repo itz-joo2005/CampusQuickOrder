@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Log In - CampusQuickOrder{% endblock %}
+{% block content %}
+<div class="container-narrow">
+    <div class="header">
+        <span class="eyebrow">Canteen access</span>
+        <h1>CampusQuickOrder</h1>
+        <p>Skip the queue. Order ahead, watch your token climb the board.</p>
+    </div>
+    <div class="ticket">
+        <div class="ticket-body">
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" name="usn" placeholder="USN" required autofocus>
+                <input type="password" name="password" placeholder="Password" required>
+                <button type="submit" class="btn btn-token btn-block mt-16">Log In</button>
+            </form>
+        </div>
+        <div class="ticket-stub">
+            <span>New here?</span>
+            <a href="{{ url_for('auth.signup') }}" class="link">Create an account →</a>
+        </div>
+    </div>
+    <p class="text-center mt-16">
+        <a href="{{ url_for('board.board') }}" class="link-light">📺 View the live Token Board</a>
+    </p>
+</div>
+{% endblock %}

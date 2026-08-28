@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Top Up Coins - CampusQuickOrder{% endblock %}
+{% block navbar %}{% include "staff/_nav.html" %}{% endblock %}
+{% block content %}
+<div class="container-narrow">
+    <div class="header">
+        <span class="eyebrow">Counter action</span>
+        <h1>Top Up Student Coins</h1>
+    </div>
+    <div class="ticket">
+        <div class="ticket-body">
+            {% if message %}
+            <div class="flash flash-{{ message[0] }}">{{ message[1] }}</div>
+            {% endif %}
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" name="usn" placeholder="Student USN" required>
+                <input type="number" name="amount" placeholder="Amount in Coins" min="1" required>
+                <button type="submit" class="btn btn-sage btn-block mt-16">Add Coins</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

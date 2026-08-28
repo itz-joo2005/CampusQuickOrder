@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - CampusQuickOrder{% endblock %}
+{% block navbar %}{% include "student/_nav.html" %}{% endblock %}
+{% block content %}
+<div class="header">
+    <span class="eyebrow">Welcome back</span>
+    <h1>{{ user.full_name or user.usn }}</h1>
+</div>
+
+<div class="balance-pill">Coin balance — <span class="coin-figure">{{ user.coin_balance }}</span> coins (₹{{ user.coin_balance }})</div>
+
+<div class="grid">
+    <a href="{{ url_for('student.menu') }}" class="item-card dashboard-link">
+        <h3>Browse Menu</h3>
+        <p class="muted">Explore today's items and add to your cart</p>
+    </a>
+    <a href="{{ url_for('student.cart') }}" class="item-card dashboard-link">
+        <h3>View Cart</h3>
+        <p class="muted">Review and check out your order</p>
+    </a>
+    <a href="{{ url_for('student.track') }}" class="item-card dashboard-link">
+        <h3>Track Orders</h3>
+        <p class="muted">See your queue position and wait time</p>
+    </a>
+    <a href="{{ url_for('board.board') }}" class="item-card dashboard-link">
+        <h3>Token Board</h3>
+        <p class="muted">Watch the live now-serving display</p>
+    </a>
+</div>
+{% endblock %}
